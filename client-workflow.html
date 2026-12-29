@@ -188,6 +188,8 @@
   #hint{ left:50%; bottom:16px; transform:translateX(-50%); padding:8px 14px; font-size:12px; color:var(--muted); white-space:nowrap; }
   @media (max-width:760px){
     #hint{ display:none; }
+    #crumbs{ right:16px; flex-wrap:wrap; }
+    #tools{ top:110px; }
     #legend{ display:none; }
   }
 </style>
@@ -687,7 +689,7 @@ const DENTAL = [
     title:'Dental Lead created',
     status:{ t:'New', c:'s1', note:'default for a new lead' },
     body:'The lead gets its own <b>Dental Case ID</b> (<code>DNT-1001</code>…). Dental leads sit in the <b>Dental Leads</b> module, apart from coaching clients (Contacts), so none of the coaching messages fire. <b>SMS Consent</b> must be ticked for any text to go out.',
-    shots:[['01-crm-dental-lead.webp', 'The test lead (email and phone hidden)']],
+    shots:[['01-crm-dental-lead.webp', 'The test lead later in the test, after its status was changed (email and phone hidden)']],
     meta:[['Fields','Dental Case ID, SMS Consent, SMS Opted Out, Email Opt Out']] },
 
   { id:'d-enroll', kind:'crm', x:1520, y:300, w:440, tag:'04 · Zoho CRM · cadence · built, tested',
@@ -1092,7 +1094,7 @@ function select(id) {
 // A link ending in #dental (or #cpst) opens on that flow.
 const home = () => flowBox[location.hash.slice(1)] || bounds;
 function init() { relayout(); fit(false, home()); }
-document.querySelectorAll('#crumbs button').forEach((b) => b.onclick = () => fit(true, flowBox[b.dataset.flow]));
+document.querySelectorAll('#crumbs button').forEach((b) => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.flow); fit(true, home()); });
 (document.fonts?.ready ?? Promise.resolve()).then(init);
 init();
 addEventListener('load', init);
