@@ -63,8 +63,8 @@
   }
 
   /* section frame, as Heptabase groups a flow */
-  #frame, #frame2{ position:absolute; border:1.5px solid #3b3b42; border-radius:14px; background:rgba(255,255,255,.012); pointer-events:none; }
-  #frame-chip, #frame2-chip{
+  #frame, #frame2, #frame3, #frame4{ position:absolute; border:1.5px solid #3b3b42; border-radius:14px; background:rgba(255,255,255,.012); pointer-events:none; }
+  #frame-chip, #frame2-chip, #frame3-chip, #frame4-chip{
     position:absolute; left:-1px; top:-34px; background:#6e6e76; color:#fff;
     font-weight:600; font-size:15px; padding:5px 14px; border-radius:8px; white-space:nowrap;
   }
@@ -169,6 +169,9 @@
   #crumbs a{ color:var(--text-soft); text-decoration:none; }
   #crumbs a:hover{ color:var(--text); text-decoration:underline; }
   #crumbs b{ color:var(--text); font-weight:600; }
+  #crumbs button{ border:1px solid var(--chrome-line); border-radius:6px; background:transparent; color:var(--text-soft); font:inherit; font-size:12px; padding:2px 10px; cursor:pointer; }
+  #crumbs button:hover{ background:#2a2a2e; color:var(--text); }
+  #crumbs button:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
   #tools{ left:16px; top:70px; padding:6px; display:flex; flex-direction:column; gap:4px; }
   #tools button{
     width:36px; height:36px; border:0; border-radius:8px; background:transparent; color:var(--text-soft);
@@ -185,6 +188,8 @@
   #hint{ left:50%; bottom:16px; transform:translateX(-50%); padding:8px 14px; font-size:12px; color:var(--muted); white-space:nowrap; }
   @media (max-width:760px){
     #hint{ display:none; }
+    #crumbs{ right:16px; flex-wrap:wrap; }
+    #tools{ top:110px; }
     #legend{ display:none; }
   }
 </style>
@@ -197,7 +202,7 @@
   <symbol id="i-close" viewBox="0 0 16 16"><path d="M3 10l5-5 5 5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<div id="crumbs" class="chrome"><a href="index.html">Workflow Hub</a><span>/</span><b>Client Workflow</b><span>·</span><span>Uplift Coaching sign-up</span></div>
+<div id="crumbs" class="chrome"><a href="index.html">Workflow Hub</a><span>/</span><b>Client Workflow</b><span>·</span><span>Jump to</span><button type="button" data-flow="cpst">Coaching sign-up</button><button type="button" data-flow="dental">Dental leads</button></div>
 
 <div id="tools" class="chrome" role="toolbar" aria-label="Canvas controls">
   <button id="zin" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
@@ -226,6 +231,8 @@
   <div id="world">
     <div id="frame2"><div id="frame2-chip">Roles · what each one does, expects and receives</div></div>
     <div id="frame"><div id="frame-chip">Uplift Coaching · sign-up (Steps 1–4) → Charm → coaching</div></div>
+    <div id="frame4"><div id="frame4-chip">Dental Leads · who does what</div></div>
+    <div id="frame3"><div id="frame3-chip">Dental Leads · Meta ad → CRM → follow-up (email, SMS, call)</div></div>
     <svg id="edges" aria-hidden="true">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4a5568"/></marker>
@@ -249,8 +256,11 @@
 const STATUS_NO = {
   'Application Submitted':1, 'Eligibility Completed':2, 'Appointment Booked':3, 'Consent Signed':4,
   'Converted to Patient':5, 'Assessment Done':6, 'Ready to Pair':7, 'Pairing Suggested':8,
-  'Pairing Request Sent':9, 'Client Paired':10, 'Active Coaching':11
+  'Pairing Request Sent':9, 'Client Paired':10, 'Active Coaching':11,
+  /* Dental Leads (values of the Dental Lead Status picklist) */
+  'New':1, 'Attempted to Contact':2, 'Contacted':3, 'Call Booked':4, 'Qualified':5
 };
+const DIMG = 'assets/dental-flow/';
 const IMG = 'assets/user-flow/';
 const TIMER = `<div class="timer">
   <div class="tbox"><div class="v">15 min</div><div class="l">Live</div></div>
@@ -284,6 +294,16 @@ const WHO = {
   offer:'Assessor sends; the coaches are told',
   accept:'Coach acts; clinical managers and info@ are told',
   coach:'Coach; the client and clinical managers are told',
+  'd-ad':'Dental practice owner or manager',
+  'd-hand':'Intake team / tech',
+  'd-form':'Dental practice',
+  'd-lead':'Automatic',
+  'd-enroll':'Intake team (manual step)',
+  'd-call':'Intake team',
+  'd-fu1':'Automatic',
+  'd-fu2':'Automatic',
+  'd-reply':'Dental practice acts; intake team records it',
+  'd-qual':'Intake team / leadership',
 };
 
 const NODES = [
@@ -648,6 +668,139 @@ const NODES = [
 
 ];
 
+/* ---------------- Dental Leads: its own flow, stacked under the coaching one ---------------- */
+const DENTAL = [
+  { id:'d-ad', kind:'entry', pending:true, x:0, y:300, w:330, tag:'01 · Source · Meta ad · not live yet',
+    title:'Sees a dental ad on Facebook or Instagram',
+    body:'A practice owner or manager sees the Uplift Path ad and taps it. Ads are planned for the first week of January, with go-live on <b>Monday, January 4</b>.',
+    extra:'<div class="slot">Meta ad screenshot: to be added</div>' },
+
+  { id:'d-hand', kind:'entry', x:0, below:['d-ad', 40], w:330, tag:'01 · Source · By hand',
+    title:'Lead added in the CRM by hand',
+    body:'Until the ad form is connected, a lead is created directly in <b>Dental Leads</b>. This is how the test lead was made.' },
+
+  { id:'d-form', kind:'form', pending:true, x:450, y:300, w:400, tag:'02 · Meta instant form · not connected',
+    title:'Fills the instant form in the ad',
+    body:'No landing page: the form opens inside Facebook or Instagram. Proposed fields are <b>name, practice name, email, phone and role</b>, plus a consent box for text messages. Nothing about patients is collected.',
+    extra:'<div class="slot">Instant form screenshot: to be added</div>',
+    meta:[['Open','How the form reaches the CRM (Zoho Social, Zoho Flow or Zapier)']] },
+
+  { id:'d-lead', kind:'crm', x:980, y:300, w:400, tag:'03 · Zoho CRM · built, tested',
+    title:'Dental Lead created',
+    status:{ t:'New', c:'s1', note:'default for a new lead' },
+    body:'The lead gets its own <b>Dental Case ID</b> (<code>DNT-1001</code>…). Dental leads sit in the <b>Dental Leads</b> module, apart from coaching clients (Contacts), so none of the coaching messages fire. <b>SMS Consent</b> must be ticked for any text to go out.',
+    shots:[['01-crm-dental-lead.webp', 'The test lead later in the test, after its status was changed (email and phone hidden)']],
+    meta:[['Fields','Dental Case ID, SMS Consent, SMS Opted Out, Email Opt Out']] },
+
+  { id:'d-enroll', kind:'crm', x:1520, y:300, w:440, tag:'04 · Zoho CRM · cadence · built, tested',
+    title:'Added to the follow-up cadence',
+    body:'Someone enrolls the lead in the <b>DNT - Dental Lead Follow-up</b> cadence. Enrollment is <b>by hand</b> for now. The cadence then runs: email 1 at once, a call task a day after it, email 2 a day after the task, email 3 three days after email 2. Texts run separately, from their own rule.',
+    shots:[['08-cadence.webp', 'The cadence: four follow-ups']],
+    meta:[['Owner','Intake team'],['Not built','Automatic enrollment']] },
+
+  { id:'d-call', kind:'crm', x:2060, y:300, w:420, tag:'05 · Day 1 · call task · built',
+    title:'Intake team calls the lead',
+    status:{ t:'Attempted to Contact', c:'s2', note:'picked by hand' },
+    body:'The cadence creates a high-priority task, <b>Call dental lead (intake team)</b>. The caller records the result in <b>Dental Lead Status</b>. Email 2 is set to follow while the task is Not Started, Deferred or Waiting for input; what happens after the task is marked done has not been tested.',
+    shots:[['10-cadence-done-call-task.webp', 'The cadence and the call task on the lead']],
+    meta:[['Owner','Intake team'],['Status','Attempted to Contact, or Contacted']] },
+
+  { id:'d-fu1', kind:'wait', x:2600, y:300, w:440, tag:'06 · Day 2 and 3 · automatic',
+    title:'Follow-up: what we do',
+    body:'Email 2 goes out on <b>day 2</b> and the second text on <b>day 3</b>.' },
+
+  { id:'d-fu2', kind:'wait', x:3140, y:300, w:440, tag:'07 · Day 5 and 7 · automatic',
+    title:'Follow-up: a question, then a call offer',
+    body:'Email 3 goes out on <b>day 5</b> and the last text on <b>day 7</b>. After that the sequence ends.' },
+
+  { id:'d-reply', kind:'next', pending:true, x:3680, y:300, w:420, tag:'08 · Reply or booked call · by hand',
+    title:'The practice answers',
+    status:{ t:'Call Booked', c:'planned', note:'picked by hand' },
+    body:'Emails are sent from <b>info@</b>, and the messages ask the practice to reply with a good time. The team sets the status by hand.',
+    meta:[['Not built','Booking link; stopping texts and emails on a reply or a booked call; automatic status']] },
+
+  { id:'d-qual', kind:'next', pending:true, x:4200, y:300, w:420, tag:'09 · Outcome · not designed yet',
+    title:'Qualified, nurture or close',
+    status:{ t:'Qualified', c:'planned', note:'picked by hand' },
+    body:'After the call the lead is marked <b>Qualified</b>, <b>Nurturing</b>, <b>Not Qualified</b> or <b>Lost Lead</b>. The record still shows the <b>Convert to Patient</b> button; do not use it for dental leads, it is for coaching clients and Charm.',
+    meta:[['Not built','Deal or client record, proposal step, hand-off']] },
+
+  { id:'d-later', kind:'entry', pending:true, x:4720, y:300, w:400, tag:'10 · Phase 2 · later',
+    title:'WhatsApp and AI voice follow-up',
+    body:'Planned after email, SMS and calls are working. Nothing is built.' },
+
+  /* above the row: what gets sent */
+  { id:'d-rule', kind:'crm', x:440, bottom:220, w:440, tag:'Zoho CRM · rule · active',
+    title:'Text message rule',
+    body:'Runs when a Dental Lead is <b>created</b> with SMS Consent ticked: text 1 at once, text 2 after 3 days, text 3 after 7 days. Each text checks consent and opt-out again before sending, and writes a note on the lead.',
+    shots:[['09-sms-rule.webp', 'The rule in the CRM']] },
+
+  { id:'d-sms1', kind:'msg', x:980, bottom:220, w:440, tag:'SMS · day 0 · instant · tested',
+    title:'Text 1: thanks',
+    body:'Sent from <b>+1 513-299-4553</b> as soon as the lead is created.',
+    shots:[['02-sms-s1.webp', 'Note on the lead: text 1 sent (phone hidden)']],
+    meta:[['Wording','Draft, not yet approved']] },
+
+  { id:'d-e1', kind:'msg', x:1520, bottom:220, w:440, tag:'Email · day 0 · on enrollment · tested',
+    title:'Email 1: thanks and what happens next',
+    body:'<b>Subject:</b> Thanks for your interest in Uplift Path',
+    shots:[['05-email-e1.webp', 'Email 1 as sent (address hidden)']],
+    meta:[['Wording','Draft, not yet approved']] },
+
+  { id:'d-m2', kind:'msg', x:2600, bottom:220, w:440, tag:'Email day 2 · SMS day 3 · tested',
+    title:'Email 2 and text 2',
+    body:'<b>Subject:</b> How we help dental practices grow',
+    shots:[['06-email-e2.webp', 'Email 2'], ['03-sms-s2.webp', 'Text 2 (phone hidden)']] },
+
+  { id:'d-m3', kind:'msg', x:3140, bottom:220, w:440, tag:'Email day 5 · SMS day 7 · tested',
+    title:'Email 3 and text 3',
+    body:'<b>Subject:</b> Quick question about your practice',
+    shots:[['07-email-e3.webp', 'Email 3'], ['04-sms-s3.webp', 'Text 3 (phone hidden)']] },
+
+  /* below the row */
+  { id:'d-noconsent', kind:'drop', x:980, below:['d-lead', 160], w:400, tag:'Case A · no SMS consent',
+    title:'No texts are sent',
+    body:'If <b>SMS Consent</b> is not ticked, or <b>SMS Opted Out</b> is ticked, or the number is not a US number, the text is skipped. Emails and the call task still run.' },
+
+  { id:'d-proof', kind:'crm', x:3140, below:['d-fu2', 160], w:440, tag:'Test run · December 21 to 28',
+    title:'What the test lead received',
+    body:'The cadence finished on its own on December 26, and the day 3 and day 7 texts went out on schedule. Emails marked <i>Individual</i> were sent by hand to check the templates early.',
+    shots:[['11-emails-on-lead.webp', 'Emails on the test lead (addresses hidden)']] },
+
+  { id:'d-optout', kind:'drop', x:3680, below:['d-reply', 160], w:420, tag:'Case B · asks to stop',
+    title:'Replies STOP or unsubscribe',
+    body:'Today this is <b>handled by hand</b>: tick <b>SMS Opted Out</b> or <b>Email Opt Out</b> on the lead. Replies are not read back into the CRM.',
+    meta:[['Not built','Automatic opt-out; a real unsubscribe link; separate marketing number and SMS registration']] },
+
+  /* lane above the dental flow */
+  { id:'d-who', kind:'role', lane:true, x:0, w:400, tag:'Who does what',
+    title:'Each role&rsquo;s part of the dental flow',
+    body:'The same layout as the coaching board: what each role does, expects and receives.',
+    extra:`<div class="rsec">Roles</div>${list(['Dental practice (the lead)', 'Intake team', 'Leadership / marketing'])}` },
+
+  { id:'d-r-lead', kind:'role', lane:true, x:440, w:420, tag:'Role',
+    title:'Dental practice (the lead)',
+    body:'A practice owner or manager interested in getting more new patients.',
+    extra:`<div class="rsec">What you do</div>${steps(['See the ad and fill the instant form', 'Take the call, or reply with a good time', 'Say what is holding back new patient numbers'])}
+    <div class="rsec">What you expect</div>${list(['A quick reply after filling the form', 'A short, clear offer', 'An easy way to stop messages'])}
+    <div class="rsec">Notifications received</div>${list(['Three texts: day 0, 3 and 7', 'Three emails: day 0, 2 and 5', 'A phone call around day 1'])}` },
+
+  { id:'d-r-intake', kind:'role', lane:true, x:900, w:420, tag:'Role',
+    title:'Intake team',
+    body:'Calls each lead and keeps its status current.',
+    extra:`<div class="rsec">What you do</div>${steps(['Enroll the new lead in the cadence', 'Call the lead from the call task', 'Set the Dental Lead Status', 'Tick the opt-out box when someone asks to stop'])}
+    <div class="rsec">What you expect</div>${list(['To see which leads need a call', 'Messages that stop once the practice answers (not built)'])}
+    <div class="rsec">Notifications received</div>${list(['The call task on the lead, due a day after email 1'])}
+    <div class="rsec">Guides</div>${guide('Working a dental lead')}` },
+
+  { id:'d-r-lead2', kind:'role', lane:true, x:1360, w:420, tag:'Role',
+    title:'Leadership / marketing',
+    body:'Owns the ad, the offer and the message wording.',
+    extra:`<div class="rsec">What you do</div>${steps(['Confirm the audience and offer', 'Approve the three emails and three texts', 'Run the Meta ads', 'Review how many leads book a call'])}
+    <div class="rsec">What you expect</div>${list(['Dental leads kept apart from coaching clients', 'A count of leads, replies and booked calls (not built)'])}` },
+];
+NODES.push(...DENTAL.map((n) => ({ ...n, flow:'dental' })));
+
 const EDGES = [
   { from:'search', fs:'r', to:'page',    ts:'l', label:'clicks result' },
   { from:'mkt',    fs:'r', to:'page',    ts:'l', label:'clicks ad' },
@@ -684,11 +837,32 @@ const EDGES = [
   { from:'adone',  fs:'t', to:'fb1msg',    ts:'b', dashed:true },
   { from:'coach',  fs:'b', to:'fb2msg',    ts:'t', dashed:true },
   { from:'fb2msg', fs:'b', to:'fbmanual',  ts:'t', label:'not sent?', dashed:true },
+
+  /* Dental Leads */
+  { from:'d-ad',    fs:'r', to:'d-form',   ts:'l', label:'taps the ad', dashed:true },
+  { from:'d-form',  fs:'r', to:'d-lead',   ts:'l', label:'submit', dashed:true },
+  { from:'d-hand',  fs:'r', to:'d-lead',   ts:'l', label:'created' },
+  { from:'d-lead',  fs:'r', to:'d-enroll', ts:'l', label:'enroll' },
+  { from:'d-enroll',fs:'r', to:'d-call',   ts:'l', label:'day 1' },
+  { from:'d-call',  fs:'r', to:'d-fu1',    ts:'l', label:'day 2' },
+  { from:'d-fu1',   fs:'r', to:'d-fu2',    ts:'l', label:'day 5' },
+  { from:'d-fu2',   fs:'r', to:'d-reply',  ts:'l', label:'answers', dashed:true },
+  { from:'d-reply', fs:'r', to:'d-qual',   ts:'l', label:'call held', dashed:true },
+  { from:'d-qual',  fs:'r', to:'d-later',  ts:'l', label:'later', dashed:true },
+  { from:'d-lead',  fs:'t', to:'d-rule',   ts:'b', dashed:true },
+  { from:'d-lead',  fs:'t', to:'d-sms1',   ts:'b', dashed:true },
+  { from:'d-enroll',fs:'t', to:'d-e1',     ts:'b', dashed:true },
+  { from:'d-fu1',   fs:'t', to:'d-m2',     ts:'b', dashed:true },
+  { from:'d-fu2',   fs:'t', to:'d-m3',     ts:'b', dashed:true },
+  { from:'d-lead',  fs:'b', to:'d-noconsent', ts:'t', label:'no consent', dashed:true, color:'red' },
+  { from:'d-fu2',   fs:'b', to:'d-proof',  ts:'t', dashed:true },
+  { from:'d-reply', fs:'b', to:'d-optout', ts:'t', label:'says stop', dashed:true, color:'red' },
 ];
 
 /* ---------------- build ---------------- */
 const $ = (s) => document.querySelector(s);
-const viewport = $('#viewport'), world = $('#world'), svg = $('#edges'), frame = $('#frame'), frame2 = $('#frame2');
+const viewport = $('#viewport'), world = $('#world'), svg = $('#edges'), frame = $('#frame'), frame2 = $('#frame2'), frame3 = $('#frame3'), frame4 = $('#frame4');
+const flowOf = (n) => n.flow || 'cpst';
 const NS = 'http://www.w3.org/2000/svg';
 const els = {};
 
@@ -706,7 +880,7 @@ for (const n of NODES) {
     (n.status ? `<div class="status"><span class="sk">CRM status</span><span class="pill ${n.status.c}">${STATUS_NO[n.status.t] ? STATUS_NO[n.status.t] + '. ' : ''}${n.status.t}</span>${n.status.note ? `<span class="sn">${n.status.note}</span>` : ''}</div>` : '') +
     `<div class="content"><p class="body">${n.body}</p>` +
     (n.shots || []).map(([src, cap]) =>
-      `<figure class="shot"><img src="${IMG + src}" alt="${cap || n.title}" draggable="false">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`).join('') +
+      `<figure class="shot"><img src="${(n.flow === 'dental' ? DIMG : IMG) + src}" alt="${cap || n.title}" draggable="false">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`).join('') +
     (n.extra || '') +
     (meta ? `<div class="meta">${meta.map(([k, v]) => `<div class="mrow"><span class="mk">${k}</span><span>${v}</span></div>`).join('')}</div>` : '') +
     `</div>`;
@@ -718,6 +892,8 @@ for (const n of NODES) {
 // Cards above the row hang from `bottom`; cards under a card sit `below` it.
 // Both are re-placed whenever a card folds or an image loads.
 function place() {
+  // Start from the unshifted rows: the dental flow is moved down at the end.
+  for (const n of NODES) if (n.y != null) els[n.id].style.top = n.y + 'px';
   for (const n of NODES) {
     const d = els[n.id];
     if (n.bottom != null) d.style.top = (n.bottom - d.offsetHeight) + 'px';
@@ -733,13 +909,24 @@ function place() {
     const [ref, gap] = n.above, r = els[ref];
     els[n.id].style.top = (r.offsetTop - gap - els[n.id].offsetHeight) + 'px';
   }
-  // The roles lane sits above the whole board, top-aligned, clear of its frame.
-  let high = 1e9, tall = 0;
-  for (const n of NODES) {
-    if (n.lane) tall = Math.max(tall, els[n.id].offsetHeight);
-    else high = Math.min(high, els[n.id].offsetTop);
+  // Each flow's roles lane sits above that flow, top-aligned, clear of its frame.
+  for (const flow of ['cpst', 'dental']) {
+    let high = 1e9, tall = 0;
+    for (const n of NODES) {
+      if (flowOf(n) !== flow) continue;
+      if (n.lane) tall = Math.max(tall, els[n.id].offsetHeight);
+      else high = Math.min(high, els[n.id].offsetTop);
+    }
+    for (const n of NODES) if (n.lane && flowOf(n) === flow) els[n.id].style.top = (high - 220 - tall) + 'px';
   }
-  for (const n of NODES) if (n.lane) els[n.id].style.top = (high - 220 - tall) + 'px';
+  // The dental flow goes under the coaching one.
+  let floor = -1e9, roof = 1e9;
+  for (const n of NODES) {
+    const d = els[n.id];
+    if (flowOf(n) === 'cpst') floor = Math.max(floor, d.offsetTop + d.offsetHeight);
+    else roof = Math.min(roof, d.offsetTop);
+  }
+  for (const n of NODES) if (flowOf(n) === 'dental') els[n.id].style.top = (els[n.id].offsetTop + floor + 450 - roof) + 'px';
 }
 
 const rect = (id) => { const e = els[id]; return { x:e.offsetLeft, y:e.offsetTop, w:e.offsetWidth, h:e.offsetHeight }; };
@@ -787,10 +974,16 @@ function frameOf(el, group) {
   Object.assign(el.style, { left:box.x + 'px', top:box.y + 'px', width:box.w + 'px', height:box.h + 'px' });
   return box;
 }
+const flowBox = {};
+const union = (a, b) => {
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  return { x, y, w:Math.max(a.x + a.w, b.x + b.w) - x, h:Math.max(a.y + a.h, b.y + b.h) - y };
+};
 function layoutFrame() {
-  const a = frameOf(frame, NODES.filter((n) => !n.lane)), b = frameOf(frame2, NODES.filter((n) => n.lane));
-  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x + a.w, b.x + b.w), y1 = Math.max(a.y + a.h, b.y + b.h);
-  bounds = { x:x0, y:y0, w:x1 - x0, h:y1 - y0 };
+  const pick = (flow, lane) => NODES.filter((n) => flowOf(n) === flow && !!n.lane === lane);
+  flowBox.cpst = union(frameOf(frame, pick('cpst', false)), frameOf(frame2, pick('cpst', true)));
+  flowBox.dental = union(frameOf(frame3, pick('dental', false)), frameOf(frame4, pick('dental', true)));
+  bounds = union(flowBox.cpst, flowBox.dental);
 }
 function relayout() { place(); layoutFrame(); drawEdges(); }
 
@@ -816,13 +1009,13 @@ function zoomAt(cx, cy, factor, animate) {
   view.x = cx - (cx - view.x) * f; view.y = cy - (cy - view.y) * f; view.k = k;
   apply(animate);
 }
-function fit(animate) {
+function fit(animate, box = bounds) {
   const vw = innerWidth, vh = innerHeight;
   const padL = 80, padR = 24, padT = 90, padB = 24;
-  const k = Math.min((vw - padL - padR) / bounds.w, (vh - padT - padB) / bounds.h, 1);
+  const k = Math.min((vw - padL - padR) / box.w, (vh - padT - padB) / box.h, 1);
   view.k = k;
-  view.x = padL + ((vw - padL - padR) - bounds.w * k) / 2 - bounds.x * k;
-  view.y = padT + ((vh - padT - padB) - bounds.h * k) / 2 - bounds.y * k;
+  view.x = padL + ((vw - padL - padR) - box.w * k) / 2 - box.x * k;
+  view.y = padT + ((vh - padT - padB) - box.h * k) / 2 - box.y * k;
   apply(animate);
 }
 
@@ -898,11 +1091,15 @@ function select(id) {
 }
 
 /* ---------------- start ---------------- */
-function init() { relayout(); fit(false); }
+// A link ending in #dental (or #cpst) opens on that flow.
+const home = () => flowBox[location.hash.slice(1)] || bounds;
+function init() { relayout(); fit(false, home()); }
+document.querySelectorAll('#crumbs button').forEach((b) => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.flow); fit(true, home()); });
 (document.fonts?.ready ?? Promise.resolve()).then(init);
 init();
 addEventListener('load', init);
-addEventListener('resize', () => fit(false));
+addEventListener('resize', () => fit(false, home()));
+addEventListener('hashchange', () => fit(true, home()));
 </script>
 </body>
 </html>
